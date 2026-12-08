@@ -1,7 +1,7 @@
 {
   "source": "https://dadosabertos.compras.gov.br/modulo-arp/1_consultarARP",
   "scope": "Atas gerenciadas pela UASG 153167 — Colégio Pedro II",
-  "generatedAt": "2026-12-08T08:16:57Z",
+  "generatedAt": "2026-12-08T20:33:06Z",
   "items": [
     {
       "numeroAtaRegistroPreco": "00005/2023",
@@ -3302,7 +3302,7 @@
       "possibilidadeAdesao": true,
       "numeroProcesso": null,
       "fonteOficial": "pncp",
-      "dataAtualizacaoPncp": "2026-11-10"
+      "dataAtualizacaoPncp": "2026-12-08"
     },
     {
       "numeroAtaRegistroPreco": "90036/2025",
