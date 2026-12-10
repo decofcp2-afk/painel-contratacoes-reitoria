@@ -1,7 +1,7 @@
 {
   "source": "https://dadosabertos.compras.gov.br/modulo-arp/1_consultarARP",
   "scope": "Atas gerenciadas pela UASG 153167 — Colégio Pedro II",
-  "generatedAt": "2026-12-09T21:16:48Z",
+  "generatedAt": "2026-12-10T09:45:12Z",
   "items": [
     {
       "numeroAtaRegistroPreco": "00005/2023",
@@ -7230,6 +7230,28 @@
       "linkAtaPNCP": "https://pncp.gov.br/app/atas/42414284000102/2026/194/16",
       "fonteOficial": "pncp",
       "dataAtualizacaoPncp": "2026-12-01"
+    },
+    {
+      "numeroAtaRegistroPreco": "10718/2026",
+      "codigoUnidadeGerenciadora": "153167",
+      "nomeUnidadeGerenciadora": "COLEGIO PEDRO II/REITORIA",
+      "nomeOrgao": "COLEGIO PEDRO II",
+      "codigoOrgao": 26201,
+      "objeto": "Aquisição de material de papelaria, expediente e apoio pedagógico para a Reitoria e Campi do Colégio Pedro II",
+      "dataAssinatura": "2026-11-24",
+      "dataVigenciaInicial": "2026-11-24",
+      "dataVigenciaFinal": "2027-11-24",
+      "ataExcluido": false,
+      "statusAta": "Ata de Registro de Preços",
+      "numeroControlePncpAta": "42414284000102-1-000194/2026-000020",
+      "possibilidadeAdesao": false,
+      "numeroCompra": "107",
+      "anoCompra": "2026",
+      "numeroProcesso": "23784.000014/2026-04",
+      "linkCompraPNCP": "https://pncp.gov.br/app/editais/42414284000102/2026/194",
+      "linkAtaPNCP": "https://pncp.gov.br/app/atas/42414284000102/2026/194/20",
+      "fonteOficial": "pncp",
+      "dataAtualizacaoPncp": "2026-12-09"
     },
     {
       "numeroAtaRegistroPreco": "10719/2026",
