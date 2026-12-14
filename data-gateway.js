@@ -144,13 +144,19 @@
   // para as demais unidades, dados da unidade errada) sem nenhum aviso. Em
   // falha do Firestore, o erro é propagado para a UI tratar. As rotas do Apps
   // Script permanecem apenas para o modo firestoreAtivo=false (legado).
+  function lerFirestore_(metodo) {
+    return Promise.resolve().then(function() {
+      if (!root.PainelFirestore || typeof root.PainelFirestore[metodo] !== 'function'
+          || !root.PAINEL_CONFIG.firebase || !root.firebase) {
+        throw new Error('Leitura do Firestore indisponível. Recarregue a página para tentar novamente.');
+      }
+      return root.PainelFirestore[metodo]();
+    });
+  }
   function obterDadosPainel_(forcarAtualizacao) {
-    var temFirestore = root.PainelFirestore
-      && root.PAINEL_CONFIG && root.PAINEL_CONFIG.firestoreAtivo
-      && root.PAINEL_CONFIG.firebase
-      && root.firebase;
+    var temFirestore = root.PAINEL_CONFIG && root.PAINEL_CONFIG.firestoreAtivo;
     if (temFirestore) {
-      return root.PainelFirestore.carregar();
+      return lerFirestore_('carregar');
     }
     return chamarApiPainel_('painel.dados', { refresh: forcarAtualizacao ? '1' : '' });
   }
@@ -158,13 +164,9 @@
   function obterCapacidade_() {
     // Cálculo POR UNIDADE direto do Firestore (a rota antiga do Apps Script
     // exibiria o valor da Reitoria para todas as unidades).
-    var temFirestore = root.PainelFirestore
-      && root.PainelFirestore.carregarCapacidade
-      && root.PAINEL_CONFIG && root.PAINEL_CONFIG.firestoreAtivo
-      && root.PAINEL_CONFIG.firebase
-      && root.firebase;
+    var temFirestore = root.PAINEL_CONFIG && root.PAINEL_CONFIG.firestoreAtivo;
     if (temFirestore) {
-      return root.PainelFirestore.carregarCapacidade();
+      return lerFirestore_('carregarCapacidade');
     }
     return chamarApiPainel_('painel.capacidade');
   }

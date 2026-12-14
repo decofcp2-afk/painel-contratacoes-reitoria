@@ -94,6 +94,39 @@
     return 'PE';
   }
 
+  // Derivação compartilhada pelo cronograma e pelo cálculo da capacidade.
+  function etapasEfetivas(p, etapas) {
+    var temIRP = p.temIrp === true || _capNormText(p.temIrp) === 'sim';
+    var tipoNorm = _capNormText(p.tipoCD);
+    var ehCD = modalAbrev(p.modalidade) === 'CD';
+    var adesao = ehCD && tipoNorm.indexOf('adesao') >= 0;
+    var semFaseExterna = ehCD && tipoNorm.indexOf('dispensa') < 0;
+    return (etapas || []).map(function(e) {
+      var et = Object.assign({}, e);
+      var n = _capNormText(et.etapa);
+      var irp = n.indexOf('irp') >= 0;
+      var minuta = n.indexOf('minuta') >= 0;
+      var versao = n.indexOf('versao final') >= 0;
+      var externa = n.indexOf('fase externa') >= 0;
+      var gerenciada = irp || minuta || versao || externa;
+      var naoAplica = (irp && (!temIRP || adesao))
+        || (adesao && (minuta || versao)) || (externa && semFaseExterna);
+      var st = normalizeStatus(et.status);
+      if (_capIsRetornoFilaMotivo(et.motivoAtraso)) {
+        if (st === 'naoaplica') et.status = 'Não iniciada';
+      } else if (st !== 'ok') {
+        if (naoAplica) et.status = 'Não se aplica';
+        else if (gerenciada && st === 'naoaplica') et.status = 'Não iniciada';
+      }
+      if (ehCD && (n.indexOf('adequac') >= 0 || n.indexOf('procuradoria') >= 0)) {
+        et.etapa = _capNormText(p.procuradoria) === 'nao' || p.procuradoria === false
+          ? 'Adequações finais dos documentos'
+          : 'Adequações finais dos documentos e envio à Procuradoria';
+      }
+      return et;
+    });
+  }
+
   // ── Transformação principal (espelha getDados do Code.gs) ───────────────
   // processosRaw / etapasRaw: documentos crus do Firestore (campos da migração).
   function construirProcessos(processosRaw, etapasRaw) {
@@ -118,43 +151,14 @@
       var suapNum = String(p.suap || '').trim();
       var modal = String(p.modalidade || '').trim();
       var linkSuap = String(p.linkSuap || '#').trim();
-      var temIRP = (p.temIrp === true || String(p.temIrp).trim() === 'Sim');
+      var temIRP = p.temIrp === true || _capNormText(p.temIrp) === 'sim';
       var tipoCD = String(p.tipoCD || '').trim();  // subtipo da CD: Adesão, Dispensa com/sem disputa, Inexigibilidade
 
       var d0 = parseTs(p.d0);
       var d0Simulado = false;
       if (!d0) { d0 = new Date(filaCursor.getTime()); d0Simulado = true; }
 
-      // Deriva as mesmas condicionais do App Gestão antes de calcular prazo
-      // e percentual, inclusive quando o status gravado ainda é antigo.
-      var tipoNorm = _capNormText(tipoCD);
-      var ehCD = modalAbrev(modal) === 'CD';
-      var adesao = ehCD && tipoNorm.indexOf('adesao') >= 0;
-      var semFaseExterna = ehCD && tipoNorm.indexOf('dispensa') < 0;
-      var etps = (etapasPorProc[pid] || []).map(function (e) {
-        var et = Object.assign({}, e);
-        var n = _capNormText(et.etapa);
-        var irp = n.indexOf('irp') >= 0;
-        var minuta = n.indexOf('minuta') >= 0;
-        var versao = n.indexOf('versao final') >= 0;
-        var externa = n.indexOf('fase externa') >= 0;
-        var gerenciada = irp || minuta || versao || externa;
-        var naoAplica = (irp && (!temIRP || adesao))
-          || (adesao && (minuta || versao)) || (externa && semFaseExterna);
-        var st = normalizeStatus(et.status);
-        if (_capIsRetornoFilaMotivo(et.motivoAtraso)) {
-          if (st === 'naoaplica') et.status = 'Não iniciada';
-        } else if (st !== 'ok') {
-          if (naoAplica) et.status = 'Não se aplica';
-          else if (gerenciada && st === 'naoaplica') et.status = 'Não iniciada';
-        }
-        if (ehCD && (n.indexOf('adequac') >= 0 || n.indexOf('procuradoria') >= 0)) {
-          et.etapa = p.procuradoria === 'Não' || p.procuradoria === false
-            ? 'Adequações finais dos documentos'
-            : 'Adequações finais dos documentos e envio à Procuradoria';
-        }
-        return et;
-      });
+      var etps = etapasEfetivas(p, etapasPorProc[pid]);
       if (!etps.length) return null;
 
       var etpsFiltradas = etps.filter(function (e) {
@@ -425,14 +429,18 @@
   }
   // procConcluido + faseCorrente por processo (espelha _capFasesProc do AppSEL).
   function _capFasesProc(etapasRaw) {
-    var acc = {};
-    (etapasRaw || []).forEach(function (e) {
+    var acc = {}, aplicavel = {};
+    (etapasRaw || []).slice().sort(function(a, b) {
+      return Number(a.ordem || 0) - Number(b.ordem || 0);
+    }).forEach(function (e) {
       var pid = String(e.processoId || '').trim();
       if (!pid) return;
+      if (!aplicavel[pid]) aplicavel[pid] = {};
       if (_capIsEtapaContratual(e.fase, e.etapa)) return;
       var st = _capNormStatus(e.status);
       if (st === 'na') return;
       var kind = _capNormText(e.fase).indexOf('ext') >= 0 ? 'ext' : 'int';
+      aplicavel[pid][kind] = true;
       if (!acc[pid]) acc[pid] = { total: 0, ok: 0, ativa: '', pend: '', pendPosOk: '' };
       acc[pid].total++;
       if (st === 'ok') acc[pid].ok++;
@@ -447,7 +455,7 @@
       concl[pid] = acc[pid].total > 0 && acc[pid].ok >= acc[pid].total;
       if (!concl[pid]) fase[pid] = acc[pid].ativa || acc[pid].pendPosOk || acc[pid].pend || '';
     });
-    return { concl: concl, fase: fase };
+    return { concl: concl, fase: fase, aplicavel: aplicavel };
   }
   function _capRetornados(etapasRaw) {
     var ret = {};
@@ -463,9 +471,16 @@
   //   totalPts = cargas internas ATIVAS (não concluídas, não retornadas)
   //              + "outros fixos" de cada servidor
   //   tetoPts  = nº de servidores × 10 (mesmo teto interno do AppSEL)
-  function _construirCapacidadeInterna(cargasRaw, etapasRaw, servidoresRaw) {
+  function _construirCapacidadeInterna(cargasRaw, etapasRaw, servidoresRaw, processosRaw) {
     var TETO_INT = 10;
     var servidores = servidoresRaw || [];
+    var procs = {}, equipe = {};
+    (processosRaw || []).forEach(function(p) { procs[String(p.id || p._id || '').trim()] = p; });
+    servidores.forEach(function(s) { equipe[_capNormText(s.nome)] = true; });
+    etapasRaw = (etapasRaw || []).map(function(e) {
+      var p = procs[String(e.processoId || '').trim()];
+      return p ? etapasEfetivas(p, [e])[0] : e;
+    });
     var fases = _capFasesProc(etapasRaw);
     var retornados = _capRetornados(etapasRaw);
 
@@ -474,11 +489,13 @@
       var serv = String(c.servidor || '').trim();
       var pid = String(c.processoId || '').trim();
       if (!serv || !pid) return;
+      if (!equipe[_capNormText(serv)]) return;  // mesmo roster do resumo interno do App
       if (c.ativo !== true) return;             // só carga ATIVA conta no total
       if (fases.concl[pid]) return;             // processo concluído
       if (retornados[pid]) return;              // devolvido à fila
       var kind = _capNormText(c.fase).indexOf('ext') >= 0 ? 'ext' : 'int';
       if (kind !== 'int') return;               // KPI público = fase interna
+      if (fases.aplicavel[pid] && !fases.aplicavel[pid].int) return;
       if (fases.fase[pid] === 'ext') return;    // processo já na fase externa
       processosPts += _capRound1(_capNum(c.p1) + _capNum(c.p2) + _capNum(c.p3));
     });
@@ -534,10 +551,11 @@
       base.collection('cargas').get(),
       base.collection('etapas').get(),
       base.collection('servidores').get(),
-      base.collection('config').doc('capacidadeDisponivel').get().catch(function() { return { exists: true, data: function(){ return { __erroLeitura: true }; } }; })
+      base.collection('config').doc('capacidadeDisponivel').get().catch(function() { return { exists: true, data: function(){ return { __erroLeitura: true }; } }; }),
+      base.collection('processos').get()
     ]).then(function (s) {
       var map = function (snap) { return snap.docs.map(function (d) { var o = d.data(); o._id = d.id; return o; }); };
-      var ag = _construirCapacidadeInterna(map(s[0]), map(s[1]), map(s[2]));
+      var ag = _construirCapacidadeInterna(map(s[0]), map(s[1]), map(s[2]), map(s[4]));
       // Ausência do documento mantém o comportamento legado; falhas de leitura
       // rejeitam o KPI, sem anunciar uma disponibilidade fictícia.
       var hoje = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo' }).format(new Date());

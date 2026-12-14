@@ -30,3 +30,13 @@ test('consulta de ARP usa seu serviço próprio sem alterar a API do painel', as
   assert.ok(requests[0].searchParams.get('callback'));
   assert.equal(requests[1].pathname, '/painel');
 });
+
+test('Firebase ausente em modo Firestore mostra erro sem consultar a planilha antiga', async () => {
+  let legacy = 0;
+  const root = { PAINEL_CONFIG: { firestoreAtivo: true, firebase: {}, apiUrl: 'https://example.org/painel' },
+    fetch: async () => { legacy++; return { ok: true, text: async () => '{}' }; } };
+  vm.runInNewContext(readFileSync(join(__dirname, '..', 'data-gateway.js'), 'utf8'), { window: root, setTimeout, clearTimeout });
+  await assert.rejects(root.PainelGateway.lerDados(), /Firestore|Firebase/i);
+  await assert.rejects(root.PainelGateway.lerCapacidade(), /Firestore|Firebase/i);
+  assert.equal(legacy, 0);
+});

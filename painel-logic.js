@@ -89,6 +89,11 @@
         matchA = (p.inicio <= anoEnd && p.fim >= anoStart);
       }
       var matchMod = !modal || String(p.modalidade || '').toUpperCase() === modal;
+      if (opts.mobile && opts.mobileModal) {
+        var modalidade = String(p.modalidade || '').toUpperCase();
+        matchMod = opts.mobileModal === 'pe' ? modalidade === 'PE' || modalidade === 'CC'
+          : opts.mobileModal === 'cd' ? modalidade === 'CD' : matchMod;
+      }
       return matchQ && matchS && matchA && matchMod;
     });
   }
@@ -114,7 +119,6 @@
   // Retorna números crus; a formatação ('——') fica na camada de UI.
   function calcularKPIs(filtered, data, opts) {
     opts = opts || {};
-    var modal = opts.mobile ? '' : String(opts.modal || '').toUpperCase();
     var concluidos = filtered.filter(function (p) { return p.status === 'ok' || p.execucao === 100; });
     var atrasadosAtivos = filtered.filter(function (p) { return p.status === 'atrasado' && p.execucao < 100; });
     var emAndamento = filtered.filter(function (p) {
@@ -125,7 +129,7 @@
       filtered.filter(function (p) { return p.status === 'andamento' || p.status === 'aguardando' || p.status === 'paralisado'; }).length;
     var basePlan = opts.status
       ? filtered
-      : (data || []).filter(function (p) { return !modal || String(p.modalidade || '').toUpperCase() === modal; });
+      : filtrarProcessos(data, Object.assign({}, opts, { status: 'planejamento' }));
     var fila = basePlan.filter(function (p) { return p.status === 'planejamento' || p.status === 'fila'; }).length;
     return { tot: tot, andamento: emAndamento.length, atrasados: atrasadosAtivos.length, fila: fila, concluidos: concluidos.length };
   }

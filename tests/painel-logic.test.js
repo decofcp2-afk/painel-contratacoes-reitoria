@@ -168,3 +168,27 @@ test('KPI "Em fila" com filtro de status ativo usa o próprio array filtrado', (
   const filtered = L.filtrarProcessos(BASE, { status: 'planejamento' });
   assert.equal(L.calcularKPIs(filtered, BASE, { status: 'planejamento' }).fila, 2);
 });
+
+test('KPI Em fila respeita busca e ano junto com a modalidade', () => {
+  const dados = [
+    proc({ num: 'A', nome: 'Livros', status: 'planejamento', inicio: 0, fim: 5 }),
+    proc({ num: 'B', nome: 'Livros', status: 'fila', inicio: 12, fim: 15 }),
+    proc({ num: 'C', nome: 'Limpeza', status: 'planejamento', inicio: 0, fim: 5 })
+  ];
+  const opts = { q: 'Livros', ano: '2026', anoBase: 2026 };
+  assert.equal(L.calcularKPIs(L.filtrarProcessos(dados, opts), dados, opts).fila, 1);
+});
+
+test('Fila e lista mobile respeitam seu filtro próprio sem herdar a legenda desktop', () => {
+  const dados = [
+    proc({ num: 'A', status: 'planejamento', modalidade: 'CD' }),
+    proc({ num: 'B', status: 'fila', modalidade: 'PE' }),
+    proc({ num: 'C', status: 'planejamento', modalidade: 'CC' }),
+    proc({ num: 'D', status: 'andamento', modalidade: 'CD' })
+  ];
+  const opts = { mobile: true, mobileModal: 'cd', modal: 'PE' };
+  const filtrados = L.filtrarProcessos(dados, opts);
+  assert.deepEqual(nums(filtrados), ['D']);
+  assert.equal(L.calcularKPIs(filtrados, dados, opts).fila, 1);
+  assert.equal(L.calcularKPIs([], dados, { ...opts, mobileModal: 'pe' }).fila, 2);
+});

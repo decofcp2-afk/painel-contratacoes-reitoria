@@ -151,20 +151,24 @@ function carregarDados(forcarAtualizacao) {
  */
 /* obterCapacidade_() foi movida para data-gateway.js (Fase 1). */
 
+function exibirCapacidadeIndisponivel_(mensagem) {
+  document.getElementById('kv-cap').textContent = 'N/D';
+  document.getElementById('kv-cap-msg').textContent = mensagem;
+  document.getElementById('kv-cap-bar').style.width = '0%';
+  document.getElementById('kpi-cap').classList.remove('cap-disp', 'cap-lim', 'cap-max');
+}
+
 function carregarCapacidade() {
   obterCapacidade_()
     .then(function(cap) {
       if (!cap || !cap.ok) {
-        document.getElementById('kv-cap').textContent    = 'N/D';
-        document.getElementById('kv-cap-msg').textContent = cap && cap.erro ? cap.erro : 'Aba Capacidade nao configurada';
+        exibirCapacidadeIndisponivel_(cap && cap.erro ? cap.erro : 'Capacidade não configurada');
         return;
       }
       updateCapacidade(cap);
     })
     .catch(function() {
-      document.getElementById('kv-cap').textContent    = 'N/D';
-      document.getElementById('kv-cap-msg').textContent = 'Indisponivel';
-      document.getElementById('kv-cap-bar').style.width = '0%';
+      exibirCapacidadeIndisponivel_('Indisponível');
     });
 }
 // Reavalia somente o KPI na virada da data brasileira, inclusive em abas abertas.
@@ -672,7 +676,6 @@ function render(filtered) {
   }
 
   repositionTodayLine();
-  updateKPIs(filtered);
 }
 
 /*
@@ -1471,7 +1474,6 @@ function renderMobileList(filtered) {
     container.appendChild(card);
   });
 
-  updateKPIs(filtered);
 }
 
 /*
@@ -1532,8 +1534,10 @@ function applyFilters() {
     ano: activeAno,
     anoBase: ANO_BASE,
     modal: activeModal,
-    mobile: isMobile()
+    mobile: isMobile(), mobileModal: activeMobModal
   }));
+  // Atualiza mesmo quando o renderer retorna cedo por não haver resultados.
+  updateKPIs(filtered);
   if (isMobile()) {
     renderMobileList(filtered);
   } else {
@@ -1554,7 +1558,8 @@ function updateKPIs(filtered) {
   // formatação: '——' para zero e para KPIs sem sentido no filtro ativo.
   function kpiVal(n) { return n > 0 ? n : '——'; }
   var k = PainelLogic.calcularKPIs(filtered, DATA, {
-    status: activeStatus, modal: activeModal, mobile: isMobile()
+    q: document.getElementById('f-search').value, ano: activeAno, anoBase: ANO_BASE,
+    status: activeStatus, modal: activeModal, mobile: isMobile(), mobileModal: activeMobModal
   });
   document.getElementById('kv-tot').textContent  = activeStatus ? '——' : kpiVal(k.tot);
   // "Em Andamento" exibe '——' quando o filtro Atrasado está ativo (contextos mutuamente exclusivos)
