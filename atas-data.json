@@ -1,7 +1,7 @@
 {
   "source": "https://dadosabertos.compras.gov.br/modulo-arp/1_consultarARP",
   "scope": "Atas gerenciadas pela UASG 153167 — Colégio Pedro II",
-  "generatedAt": "2026-12-16T01:19:36Z",
+  "generatedAt": "2026-12-16T21:49:04Z",
   "items": [
     {
       "numeroAtaRegistroPreco": "00005/2023",
@@ -9736,6 +9736,28 @@
       "numeroProcesso": null,
       "fonteOficial": "pncp",
       "dataAtualizacaoPncp": "2026-05-11"
+    },
+    {
+      "numeroAtaRegistroPreco": "06001/2026",
+      "codigoUnidadeGerenciadora": "153167",
+      "nomeUnidadeGerenciadora": "COLEGIO PEDRO II/REITORIA",
+      "nomeOrgao": "COLEGIO PEDRO II",
+      "codigoOrgao": 26201,
+      "objeto": "Contratação de serviços  contínuos  de serviços de limpeza, asseio e conservação, com fornecimento de materiais e equipamentos, a serem executados com regime de dedicação exclusiva de mão de obra para o Colégio Pedro II.",
+      "dataAssinatura": "2026-12-15",
+      "dataVigenciaInicial": "2026-12-16",
+      "dataVigenciaFinal": "2027-12-16",
+      "ataExcluido": false,
+      "statusAta": "Ata de Registro de Preços",
+      "numeroControlePncpAta": "42414284000102-1-000071/2025-000004",
+      "possibilidadeAdesao": false,
+      "numeroCompra": "90006",
+      "anoCompra": "2025",
+      "numeroProcesso": null,
+      "linkCompraPNCP": "https://pncp.gov.br/app/editais/42414284000102/2025/71",
+      "linkAtaPNCP": "https://pncp.gov.br/app/atas/42414284000102/2025/71/4",
+      "fonteOficial": "pncp",
+      "dataAtualizacaoPncp": "2026-12-16"
     },
     {
       "numeroAtaRegistroPreco": "06002/2025",
