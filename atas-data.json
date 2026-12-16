@@ -1,7 +1,7 @@
 {
   "source": "https://dadosabertos.compras.gov.br/modulo-arp/1_consultarARP",
   "scope": "Atas gerenciadas pela UASG 153167 — Colégio Pedro II",
-  "generatedAt": "2026-12-15T05:18:06Z",
+  "generatedAt": "2026-12-16T01:19:36Z",
   "items": [
     {
       "numeroAtaRegistroPreco": "00005/2023",
@@ -1156,7 +1156,7 @@
       "linkCompraPNCP": "https://pncp.gov.br/app/editais/42414284000102/2026/161",
       "linkAtaPNCP": "https://pncp.gov.br/app/atas/42414284000102/2026/161/9",
       "fonteOficial": "pncp",
-      "dataAtualizacaoPncp": "2026-12-01"
+      "dataAtualizacaoPncp": "2026-12-15"
     },
     {
       "numeroAtaRegistroPreco": "11308/2026",
@@ -5058,6 +5058,50 @@
       "dataAtualizacaoPncp": "2026-10-14"
     },
     {
+      "numeroAtaRegistroPreco": "02334/2026",
+      "codigoUnidadeGerenciadora": "153167",
+      "nomeUnidadeGerenciadora": "COLEGIO PEDRO II/REITORIA",
+      "nomeOrgao": "COLEGIO PEDRO II",
+      "codigoOrgao": 26201,
+      "objeto": "Aquisição de itens necessários para a adequação da infraestrurura e segurança do Campus Humaitá II",
+      "dataAssinatura": "2026-12-11",
+      "dataVigenciaInicial": "2026-12-11",
+      "dataVigenciaFinal": "2027-12-10",
+      "ataExcluido": false,
+      "statusAta": "Ata de Registro de Preços",
+      "numeroControlePncpAta": "42414284000102-1-000177/2026-000004",
+      "possibilidadeAdesao": false,
+      "numeroCompra": "334",
+      "anoCompra": "2026",
+      "numeroProcesso": "23776.000773/2025-87",
+      "linkCompraPNCP": "https://pncp.gov.br/app/editais/42414284000102/2026/177",
+      "linkAtaPNCP": "https://pncp.gov.br/app/atas/42414284000102/2026/177/4",
+      "fonteOficial": "pncp",
+      "dataAtualizacaoPncp": "2026-12-15"
+    },
+    {
+      "numeroAtaRegistroPreco": "03334/2026",
+      "codigoUnidadeGerenciadora": "153167",
+      "nomeUnidadeGerenciadora": "COLEGIO PEDRO II/REITORIA",
+      "nomeOrgao": "COLEGIO PEDRO II",
+      "codigoOrgao": 26201,
+      "objeto": "Aquisição de itens necessários para a adequação da infraestrurura e segurança do Campus Humaitá II",
+      "dataAssinatura": "2026-12-10",
+      "dataVigenciaInicial": "2026-12-10",
+      "dataVigenciaFinal": "2027-12-09",
+      "ataExcluido": false,
+      "statusAta": "Ata de Registro de Preços",
+      "numeroControlePncpAta": "42414284000102-1-000177/2026-000003",
+      "possibilidadeAdesao": false,
+      "numeroCompra": "334",
+      "anoCompra": "2026",
+      "numeroProcesso": "23776.000773/2025-87",
+      "linkCompraPNCP": "https://pncp.gov.br/app/editais/42414284000102/2026/177",
+      "linkAtaPNCP": "https://pncp.gov.br/app/atas/42414284000102/2026/177/3",
+      "fonteOficial": "pncp",
+      "dataAtualizacaoPncp": "2026-12-15"
+    },
+    {
       "numeroAtaRegistroPreco": "02361/2025",
       "codigoUnidadeGerenciadora": "153167",
       "nomeUnidadeGerenciadora": "COLEGIO PEDRO II/REITORIA",
@@ -8673,7 +8717,7 @@
       "linkCompraPNCP": "https://pncp.gov.br/app/editais/42414284000102/2026/134",
       "linkAtaPNCP": "https://pncp.gov.br/app/atas/42414284000102/2026/134/27",
       "fonteOficial": "pncp",
-      "dataAtualizacaoPncp": "2026-11-17"
+      "dataAtualizacaoPncp": "2026-12-15"
     },
     {
       "numeroAtaRegistroPreco": "01106/2026",
